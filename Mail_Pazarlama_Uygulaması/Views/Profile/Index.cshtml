@@ -1,0 +1,297 @@
+﻿@* Views/Profile/Index.cshtml *@
+@model Mail_Pazarlama_Uygulaması.Models.ProfileViewModel
+@{
+    ViewData["Title"] = "Profil Ayarları";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg">
+                <div class="card-header bg-gradient-primary text-white">
+                    <h3 class="mb-0">
+                        <i class="fas fa-user-circle"></i> Profil Ayarları
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    
+                    @* Başarı Mesajı *@
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    @* Hata Mesajı *@
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    @* Validation Summary *@
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <form method="post" asp-action="Update" asp-controller="Profile" id="profileForm">
+                        @Html.AntiForgeryToken()
+                        @Html.HiddenFor(m => m.CurrentEmail)
+
+                        <div class="row">
+                            @* Ad Alanı *@
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="FirstName" class="form-label fw-bold">
+                                    <i class="fas fa-user"></i> Ad
+                                </label>
+                                <input asp-for="FirstName" 
+                                       class="form-control" 
+                                       placeholder="Adınızı giriniz"
+                                       maxlength="50" />
+                                <span asp-validation-for="FirstName" class="text-danger small"></span>
+                            </div>
+
+                            @* Soyad Alanı *@
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="LastName" class="form-label fw-bold">
+                                    <i class="fas fa-user"></i> Soyad
+                                </label>
+                                <input asp-for="LastName" 
+                                       class="form-control" 
+                                       placeholder="Soyadınızı giriniz"
+                                       maxlength="50" />
+                                <span asp-validation-for="LastName" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        @* E-posta Alanı *@
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label fw-bold">
+                                <i class="fas fa-envelope"></i> E-posta Adresi
+                            </label>
+                            <input asp-for="Email" 
+                                   type="email" 
+                                   class="form-control" 
+                                   placeholder="ornek@email.com" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                            <small class="form-text text-muted">
+                                <i class="fas fa-info-circle"></i> E-posta değiştirirseniz, yeni adresin başka bir kullanıcıya ait olmadığından emin olun.
+                            </small>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <h5 class="mb-3">
+                            <i class="fas fa-key"></i> Şifre Değiştir 
+                            <small class="text-muted">(İsteğe bağlı)</small>
+                        </h5>
+
+                        @* Mevcut Şifre *@
+                        <div class="mb-3">
+                            <label asp-for="CurrentPassword" class="form-label fw-bold">
+                                <i class="fas fa-lock"></i> Mevcut Şifre
+                            </label>
+                            <div class="input-group">
+                                <input asp-for="CurrentPassword" 
+                                       type="password" 
+                                       class="form-control" 
+                                       id="currentPasswordInput"
+                                       placeholder="Mevcut şifrenizi giriniz"
+                                       autocomplete="current-password" />
+                                <button class="btn btn-outline-secondary" 
+                                        type="button" 
+                                        onclick="togglePassword('currentPasswordInput', 'currentPasswordIcon')">
+                                    <i class="fas fa-eye" id="currentPasswordIcon"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="CurrentPassword" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row">
+                            @* Yeni Şifre *@
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="NewPassword" class="form-label fw-bold">
+                                    <i class="fas fa-key"></i> Yeni Şifre
+                                </label>
+                                <div class="input-group">
+                                    <input asp-for="NewPassword" 
+                                           type="password" 
+                                           class="form-control" 
+                                           id="newPasswordInput"
+                                           placeholder="Yeni şifrenizi giriniz"
+                                           autocomplete="new-password" />
+                                    <button class="btn btn-outline-secondary" 
+                                            type="button" 
+                                            onclick="togglePassword('newPasswordInput', 'newPasswordIcon')">
+                                        <i class="fas fa-eye" id="newPasswordIcon"></i>
+                                    </button>
+                                </div>
+                                <span asp-validation-for="NewPassword" class="text-danger small"></span>
+                                <small class="form-text text-muted">
+                                    En az 8 karakter, 1 büyük harf, 1 küçük harf, 1 rakam ve 1 özel karakter
+                                </small>
+                            </div>
+
+                            @* Yeni Şifre Tekrar *@
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ConfirmNewPassword" class="form-label fw-bold">
+                                    <i class="fas fa-key"></i> Yeni Şifre Tekrar
+                                </label>
+                                <div class="input-group">
+                                    <input asp-for="ConfirmNewPassword" 
+                                           type="password" 
+                                           class="form-control" 
+                                           id="confirmPasswordInput"
+                                           placeholder="Yeni şifrenizi tekrar giriniz"
+                                           autocomplete="new-password" />
+                                    <button class="btn btn-outline-secondary" 
+                                            type="button" 
+                                            onclick="togglePassword('confirmPasswordInput', 'confirmPasswordIcon')">
+                                        <i class="fas fa-eye" id="confirmPasswordIcon"></i>
+                                    </button>
+                                </div>
+                                <span asp-validation-for="ConfirmNewPassword" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        @* Butonlar *@
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-between mt-4">
+                            <a asp-action="Index" asp-controller="Home" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Geri Dön
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save"></i> Değişiklikleri Kaydet
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    
+    <script>
+        // Şifre göster/gizle
+        function togglePassword(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        // Form submit validasyonu
+        document.getElementById('profileForm').addEventListener('submit', function(e) {
+            const newPassword = document.getElementById('newPasswordInput').value;
+            const currentPassword = document.getElementById('currentPasswordInput').value;
+
+            // Yeni şifre girildiyse mevcut şifre zorunlu
+            if (newPassword && !currentPassword) {
+                e.preventDefault();
+                alert('Şifre değiştirmek için mevcut şifrenizi girmelisiniz.');
+                document.getElementById('currentPasswordInput').focus();
+                return false;
+            }
+        });
+
+        // Real-time şifre gücü kontrolü
+        document.getElementById('newPasswordInput')?.addEventListener('input', function() {
+            const password = this.value;
+            updatePasswordStrength(password);
+        });
+
+        function updatePasswordStrength(password) {
+            let strength = 0;
+            const requirements = {
+                length: password.length >= 8,
+                lowercase: /[a-z]/.test(password),
+                uppercase: /[A-Z]/.test(password),
+                number: /[0-9]/.test(password),
+                special: /[$!%*?&]/.test(password)
+            };
+            
+            for (let key in requirements) {
+                if (requirements[key]) strength++;
+            }
+            
+            // Şifre gücü göstergesi (isteğe bağlı)
+            console.log('Password strength:', strength + '/5');
+        }
+
+        // Input değiştiğinde validation mesajlarını temizle
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', function() {
+                if (this.value.trim()) {
+                    this.classList.remove('is-invalid');
+                    const errorSpan = this.nextElementSibling;
+                    if (errorSpan && errorSpan.classList.contains('text-danger')) {
+                        errorSpan.textContent = '';
+                    }
+                }
+            });
+        });
+    </script>
+}
+
+<style>
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .card {
+        border-radius: 15px;
+        border: none;
+    }
+    
+    .card-header {
+        border-radius: 15px 15px 0 0 !important;
+    }
+    
+    .form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    .btn-secondary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+    }
+    
+    .input-group-text {
+        background-color: #f8f9fa;
+        border-left: none;
+    }
+    
+    .form-label {
+        color: #495057;
+        margin-bottom: 0.5rem;
+    }
+    
+    hr {
+        border-top: 2px solid #e9ecef;
+    }
+</style>

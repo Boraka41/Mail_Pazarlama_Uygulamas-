@@ -1,0 +1,82 @@
+@"
+# ===== BUILD OUTPUTS =====
+bin/
+obj/
+out/
+publish/
+
+# ===== USER-SPECIFIC FILES =====
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.userprefs
+
+# ===== VISUAL STUDIO =====
+.vs/
+.vscode/
+*.vsidx
+*.vspscc
+*.vssscc
+
+# ===== RIDER =====
+.idea/
+*.sln.iml
+
+# ===== DATABASE =====
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# ===== LOGS =====
+*.log
+logs/
+Logs/
+
+# ===== ENVIRONMENT FILES =====
+appsettings.Development.json
+appsettings.Local.json
+.env
+.env.local
+
+# ===== SENSITIVE DATA =====
+**/appsettings.*.json
+!**/appsettings.json
+secrets.json
+*.pfx
+
+# ===== TEMPORARY FILES =====
+*.tmp
+*.cache
+*.bak
+
+# ===== OS FILES =====
+.DS_Store
+Thumbs.db
+
+# ===== NODE MODULES =====
+node_modules/
+
+# ===== WWWROOT UPLOADS =====
+wwwroot/uploads/*
+!wwwroot/uploads/.gitkeep
+
+# ===== NUGET =====
+*.nupkg
+packages/
+"@ | Out-File -FilePath .gitignore -Encoding utf8
+
+# ===== SENSITIVE DATA =====
+appsettings.Development.json
+appsettings.Local.json
+appsettings.*.json
+!appsettings.json
+secrets.json
+*.pfx
+*.key
+
+# ===== USER SECRETS =====
+**/secrets.json
+

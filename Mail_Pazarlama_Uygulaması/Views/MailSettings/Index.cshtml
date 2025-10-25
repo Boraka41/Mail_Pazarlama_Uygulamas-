@@ -1,0 +1,297 @@
+﻿@model Mail_Pazarlama_Uygulaması.Models.MailSettings
+
+@{
+    ViewData["Title"] = "Mail Ayarları";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header">
+                <h2>📧 Mail Ayarları</h2>
+                <p class="text-muted">Gönderim işlemleri için kullanılacak mail sunucu ayarlarını yapılandırın</p>
+            </div>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-cog"></i> SMTP Sunucu Ayarları</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Save" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div class="row">
+                            <!-- SMTP Server -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="SmtpServer" class="form-label">
+                                    <i class="fas fa-server"></i> Mail Sunucusu Adresi <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="SmtpServer" 
+                                       class="form-control" 
+                                       placeholder="örn: smtp.gmail.com"
+                                       required />
+                                <small class="form-text text-muted">
+                                    Gmail: smtp.gmail.com | Outlook: smtp-mail.outlook.com
+                                </small>
+                            </div>
+
+                            <!-- Port -->
+                            <div class="col-md-3 mb-3">
+                                <label asp-for="Port" class="form-label">
+                                    <i class="fas fa-plug"></i> SMTP Port <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="Port" 
+                                       type="number" 
+                                       class="form-control" 
+                                       min="1" 
+                                       max="65535"
+                                       required />
+                                <small class="form-text text-muted">
+                                    Genellikle: 587 veya 465
+                                </small>
+                            </div>
+
+                            <!-- SSL -->
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label d-block">
+                                    <i class="fas fa-lock"></i> SSL Kullan
+                                </label>
+                                <div class="form-check form-switch mt-2">
+                                    <input asp-for="UseSSL" 
+                                           class="form-check-input" 
+                                           type="checkbox" 
+                                           role="switch"
+                                           id="useSslSwitch">
+                                    <label class="form-check-label" for="useSslSwitch">
+                                        SSL/TLS Aktif
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="row">
+                            <!-- Email -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Email" class="form-label">
+                                    <i class="fas fa-envelope"></i> Mail Adresi <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="Email" 
+                                       type="email" 
+                                       class="form-control" 
+                                       placeholder="ornek@gmail.com"
+                                       required />
+                                <small class="form-text text-muted">
+                                    Gönderim işlemlerinde kullanılacak mail adresi
+                                </small>
+                            </div>
+
+                            <!-- Password -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Password" class="form-label">
+                                    <i class="fas fa-key"></i> Parola <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <input asp-for="Password" 
+                                           type="password" 
+                                           class="form-control" 
+                                           id="passwordInput"
+                                           placeholder="Mail hesabı parolası"
+                                           required />
+                                    <button class="btn btn-outline-secondary" 
+                                            type="button" 
+                                            id="togglePassword">
+                                        <i class="fas fa-eye" id="toggleIcon"></i>
+                                    </button>
+                                </div>
+                                <small class="form-text text-muted">
+                                    Gmail için "Uygulama Parolası" kullanmanız önerilir
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Sender Name -->
+                            <div class="col-md-12 mb-3">
+                                <label asp-for="SenderName" class="form-label">
+                                    <i class="fas fa-user"></i> Gönderici Adı (Opsiyonel)
+                                </label>
+                                <input asp-for="SenderName" 
+                                       class="form-control" 
+                                       placeholder="örn: Mail Pazarlama Sistemi" />
+                                <small class="form-text text-muted">
+                                    Mail gönderilirken görünecek isim
+                                </small>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Kaydet
+                            </button>
+                            <button type="button" 
+                                    class="btn btn-success" 
+                                    onclick="testConnection()">
+                                <i class="fas fa-paper-plane"></i> Bağlantıyı Test Et
+                            </button>
+                            <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Geri
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Bilgilendirme Kartları -->
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="card border-info">
+                        <div class="card-header bg-info text-white">
+                            <i class="fas fa-info-circle"></i> Gmail Kullanıcıları İçin
+                        </div>
+                        <div class="card-body">
+                            <p><strong>SMTP Sunucu:</strong> smtp.gmail.com</p>
+                            <p><strong>Port:</strong> 587 (TLS) veya 465 (SSL)</p>
+                            <p><strong>Önemli:</strong> Gmail için "Uygulama Parolası" oluşturmanız gerekir.</p>
+                            <a href="https://myaccount.google.com/apppasswords" target="_blank" class="btn btn-sm btn-info">
+                                <i class="fas fa-external-link-alt"></i> Uygulama Parolası Oluştur
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card border-warning">
+                        <div class="card-header bg-warning">
+                            <i class="fas fa-exclamation-triangle"></i> Outlook/Hotmail Kullanıcıları İçin
+                        </div>
+                        <div class="card-body">
+                            <p><strong>SMTP Sunucu:</strong> smtp-mail.outlook.com</p>
+                            <p><strong>Port:</strong> 587</p>
+                            <p><strong>SSL:</strong> Aktif olmalı</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Test Connection Form (Hidden) -->
+<form id="testForm" asp-action="TestConnection" method="post" style="display:none;">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="SmtpServer" id="testSmtpServer" />
+    <input type="hidden" name="Port" id="testPort" />
+    <input type="hidden" name="UseSSL" id="testUseSSL" />
+    <input type="hidden" name="Email" id="testEmail" />
+    <input type="hidden" name="Password" id="testPassword" />
+    <input type="hidden" name="SenderName" id="testSenderName" />
+</form>
+
+@section Scripts {
+    <script>
+        // Password toggle
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const passwordInput = document.getElementById('passwordInput');
+            const toggleIcon = document.getElementById('toggleIcon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        });
+
+        // Test connection
+        function testConnection() {
+            // Form değerlerini al
+            const smtpServer = document.getElementById('SmtpServer').value;
+            const port = document.getElementById('Port').value;
+            const useSSL = document.getElementById('useSslSwitch').checked;
+            const email = document.getElementById('Email').value;
+            const password = document.getElementById('Password').value;
+            const senderName = document.getElementById('SenderName').value;
+
+            // Validasyon
+            if (!smtpServer || !port || !email || !password) {
+                alert('Lütfen tüm zorunlu alanları doldurun!');
+                return;
+            }
+
+            // Test formunu doldur
+            document.getElementById('testSmtpServer').value = smtpServer;
+            document.getElementById('testPort').value = port;
+            document.getElementById('testUseSSL').value = useSSL;
+            document.getElementById('testEmail').value = email;
+            document.getElementById('testPassword').value = password;
+            document.getElementById('testSenderName').value = senderName;
+
+            // Formu gönder
+            document.getElementById('testForm').submit();
+        }
+    </script>
+}
+
+<style>
+    .page-header {
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    .card {
+        border-radius: 10px;
+        margin-bottom: 1.5rem;
+    }
+
+    .card-header {
+        border-radius: 10px 10px 0 0 !important;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #495057;
+    }
+
+    .text-danger {
+        color: #dc3545 !important;
+    }
+
+    .form-control:focus {
+        border-color: #80bdff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+
+    .btn {
+        border-radius: 5px;
+        padding: 0.5rem 1.5rem;
+        font-weight: 500;
+    }
+
+    .alert {
+        border-radius: 8px;
+    }
+</style>

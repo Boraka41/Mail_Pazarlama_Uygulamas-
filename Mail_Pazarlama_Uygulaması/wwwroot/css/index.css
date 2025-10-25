@@ -1,0 +1,483 @@
+﻿/* ============================================
+   GENEL AYARLAR
+   ============================================ */
+:root {
+    --primary-color: #667eea;
+    --primary-dark: #5568d3;
+    --secondary-color: #764ba2;
+    --success-color: #10b981;
+    --danger-color: #ef4444;
+    --warning-color: #f59e0b;
+    --info-color: #3b82f6;
+    --light-bg: #f8f9fa;
+    --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --card-shadow-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding-bottom: 50px;
+}
+
+/* ============================================
+   HEADER BÖLÜMÜ
+   ============================================ */
+.header-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 40px 0;
+    margin-bottom: 40px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.user-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.user-name {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    animation: slideInLeft 0.6s ease-out;
+}
+
+.user-avatar {
+    width: 80px;
+    height: 80px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    backdrop-filter: blur(10px);
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+}
+
+.user-name > div > div:first-child {
+    font-size: 1rem;
+    opacity: 0.9;
+    font-weight: 300;
+}
+
+.user-name > div > div:last-child {
+    font-size: 2.5rem;
+    font-weight: 700;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.header-buttons {
+    display: flex;
+    gap: 15px;
+    animation: slideInRight 0.6s ease-out;
+}
+
+.btn-header {
+    padding: 12px 30px;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    border: none;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-header:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.btn-light.btn-header {
+    background: white;
+    color: var(--primary-color);
+}
+
+.btn-light.btn-header:hover {
+    background: #f8f9fa;
+    color: var(--primary-dark);
+}
+
+.btn-danger.btn-header:hover {
+    background: #dc2626;
+}
+
+/* ============================================
+   İSTATİSTİKLER BÖLÜMÜ
+   ============================================ */
+.stats-section {
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    margin-bottom: 40px;
+    box-shadow: var(--card-shadow);
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.stats-section h2 {
+    color: #1f2937;
+    font-weight: 700;
+    font-size: 1.8rem;
+    margin-bottom: 30px;
+}
+
+.stats-section h2 i {
+    color: var(--primary-color);
+    margin-right: 10px;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    text-align: center;
+    transition: all 0.3s ease;
+    box-shadow: var(--card-shadow);
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+    transition: all 0.6s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-10px) scale(1.02);
+    box-shadow: var(--card-shadow-hover);
+}
+
+.stat-card:hover::before {
+    top: -100%;
+    right: -100%;
+}
+
+.stat-icon {
+    font-size: 3rem;
+    margin-bottom: 15px;
+    opacity: 0.9;
+}
+
+.stat-number {
+    font-size: 3rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.stat-label {
+    font-size: 1.1rem;
+    opacity: 0.95;
+    font-weight: 500;
+}
+
+/* ============================================
+   NAVİGASYON KARTLARI
+   ============================================ */
+.nav-section {
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: var(--card-shadow);
+    animation: fadeInUp 0.8s ease-out;
+}
+
+.nav-section h2 {
+    color: #1f2937;
+    font-weight: 700;
+    font-size: 1.8rem;
+    margin-bottom: 30px;
+}
+
+.nav-section h2 i {
+    color: var(--primary-color);
+    margin-right: 10px;
+}
+
+.nav-card {
+    display: block;
+    background: white;
+    border-radius: 15px;
+    padding: 30px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: var(--card-shadow);
+    border: 2px solid transparent;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+}
+
+.nav-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    transition: all 0.3s ease;
+}
+
+.nav-card.primary::before {
+    background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+}
+
+.nav-card.success::before {
+    background: linear-gradient(90deg, var(--success-color), #059669);
+}
+
+.nav-card.danger::before {
+    background: linear-gradient(90deg, var(--danger-color), #dc2626);
+}
+
+.nav-card.warning::before {
+    background: linear-gradient(90deg, var(--warning-color), #d97706);
+}
+
+.nav-card.info::before {
+    background: linear-gradient(90deg, var(--info-color), #2563eb);
+}
+
+.nav-card:hover {
+    transform: translateY(-10px);
+    box-shadow: var(--card-shadow-hover);
+}
+
+.nav-card:hover::before {
+    height: 100%;
+    opacity: 0.05;
+}
+
+.nav-icon {
+    font-size: 3rem;
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+}
+
+.nav-card.primary .nav-icon {
+    color: var(--primary-color);
+}
+
+.nav-card.success .nav-icon {
+    color: var(--success-color);
+}
+
+.nav-card.danger .nav-icon {
+    color: var(--danger-color);
+}
+
+.nav-card.warning .nav-icon {
+    color: var(--warning-color);
+}
+
+.nav-card.info .nav-icon {
+    color: var(--info-color);
+}
+
+.nav-card:hover .nav-icon {
+    transform: scale(1.2) rotate(5deg);
+}
+
+.nav-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 10px;
+}
+
+.nav-description {
+    font-size: 0.95rem;
+    color: #6b7280;
+    line-height: 1.6;
+}
+
+/* ============================================
+   ALERT MESAJLARI
+   ============================================ */
+.alert {
+    border-radius: 15px;
+    border: none;
+    padding: 20px;
+    margin-bottom: 30px;
+    animation: slideInDown 0.5s ease-out;
+    box-shadow: var(--card-shadow);
+}
+
+.alert i {
+    margin-right: 10px;
+    font-size: 1.2rem;
+}
+
+.alert-success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+}
+
+/* ============================================
+   ANİMASYONLAR
+   ============================================ */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ============================================
+   RESPONSIVE TASARIM
+   ============================================ */
+@media (max-width: 768px) {
+    .header-section {
+        padding: 30px 0;
+    }
+
+    .user-info {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .user-name {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .user-name > div > div:last-child {
+        font-size: 2rem;
+    }
+
+    .header-buttons {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .btn-header {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .stats-section,
+    .nav-section {
+        padding: 25px;
+    }
+
+    .stats-section h2,
+    .nav-section h2 {
+        font-size: 1.5rem;
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+    }
+
+    .nav-icon {
+        font-size: 2.5rem;
+    }
+
+    .nav-title {
+        font-size: 1.2rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .user-avatar {
+        width: 60px;
+        height: 60px;
+        font-size: 2rem;
+    }
+
+    .user-name > div > div:last-child {
+        font-size: 1.5rem;
+    }
+
+    .stat-card {
+        padding: 20px;
+    }
+
+    .stat-number {
+        font-size: 2rem;
+    }
+
+    .nav-card {
+        padding: 20px;
+    }
+}
+
+/* ============================================
+   FOOTER
+   ============================================ */
+.text-center.mt-5 {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: var(--card-shadow);
+}
+
+.text-muted {
+    color: #6b7280 !important;
+    font-size: 0.95rem;
+}
+
+.text-muted i {
+    color: var(--primary-color);
+    margin-right: 8px;
+}

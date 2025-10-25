@@ -1,0 +1,323 @@
+﻿@model dynamic
+@{
+    ViewData["Title"] = "Mail Gönderimi";
+    var userName = ViewBag.UserName ?? "Kullanıcı";
+    var subscribers = ViewBag.Subscribers as List<Mail_Pazarlama_Uygulaması.Models.Subscribers> ?? new List<Mail_Pazarlama_Uygulaması.Models.Subscribers>();
+    var templates = ViewBag.Templates as List<Mail_Pazarlama_Uygulaması.Models.Templates> ?? new List<Mail_Pazarlama_Uygulaması.Models.Templates>();
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            min-height: 100vh; 
+            padding: 20px; 
+        }
+        .container { max-width: 1200px; }
+        .card { 
+            border-radius: 15px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2); 
+            margin-bottom: 20px; 
+            background: white;
+        }
+        .card-header { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            color: white; 
+            border-radius: 15px 15px 0 0 !important; 
+            padding: 20px; 
+        }
+        .subscriber-item { 
+            padding: 15px; 
+            border: 2px solid #e0e0e0; 
+            border-radius: 10px; 
+            margin-bottom: 10px; 
+            transition: all 0.3s; 
+            cursor: pointer;
+            background: white;
+        }
+        .subscriber-item:hover { 
+            border-color: #667eea; 
+            background: #f8f9ff; 
+            transform: translateX(5px);
+        }
+        .subscriber-item.selected { 
+            border-color: #667eea; 
+            background: #e8ecff; 
+        }
+        .btn-send { 
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); 
+            border: none; 
+            padding: 12px 30px; 
+            font-size: 18px;
+            color: white;
+            font-weight: bold;
+        }
+        .btn-send:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4); 
+        }
+        .btn-send:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .select-all-btn { 
+            background: #667eea; 
+            color: white; 
+            border: none; 
+            padding: 8px 20px; 
+            border-radius: 8px; 
+        }
+        .select-all-btn:hover { 
+            background: #5568d3; 
+        }
+        .form-check-input:checked {
+            background-color: #667eea;
+            border-color: #667eea;
+        }
+        .alert {
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <!-- Header -->
+    <div class="card">
+        <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2><i class="fas fa-paper-plane"></i> Mail Gönderimi</h2>
+                    <p class="mb-0">Hoş geldiniz, <strong>@userName</strong></p>
+                </div>
+                <div>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-light">
+                        <i class="fas fa-home"></i> Ana Sayfa
+                    </a>
+                    <a asp-action="Logs" class="btn btn-info text-white">
+                        <i class="fas fa-history"></i> Gönderim Logları
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mesajlar -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["WarningMessage"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show">
+            <i class="fas fa-exclamation-triangle"></i> @TempData["WarningMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="fas fa-times-circle"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <form asp-action="Send" method="post" id="sendMailForm">
+        @Html.AntiForgeryToken()
+        <div class="row">
+            
+            <!-- Sol: Abone Listesi -->
+            <div class="col-md-7">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-users"></i> Abone Listesi (@subscribers.Count)</h5>
+                        <button type="button" class="select-all-btn" onclick="toggleSelectAll()">
+                            <i class="fas fa-check-double"></i> Tümünü Seç/Kaldır
+                        </button>
+                    </div>
+                    <div class="card-body" style="max-height: 600px; overflow-y: auto;">
+                        @if (!subscribers.Any())
+                        {
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i> Henüz kayıtlı abone bulunmuyor.
+                                <br>
+                                <a asp-controller="Subscriber" asp-action="Index" class="btn btn-sm btn-primary mt-2">
+                                    <i class="fas fa-plus"></i> Abone Ekle
+                                </a>
+                            </div>
+                        }
+                        else
+                        {
+                            @foreach (var subscriber in subscribers)
+                            {
+                                <div class="subscriber-item" onclick="toggleSubscriber(this, @subscriber.Id)">
+                                    <div class="form-check">
+                                        <input class="form-check-input subscriber-checkbox" 
+                                               type="checkbox" 
+                                               name="subscriberIds" 
+                                               value="@subscriber.Id" 
+                                               id="sub_@subscriber.Id">
+                                        <label class="form-check-label w-100" for="sub_@subscriber.Id">
+                                            <i class="fas fa-envelope"></i> <strong>@subscriber.Email</strong>
+                                            @if (subscriber.HasSentEmail)
+                                            {
+                                                <span class="badge bg-success ms-2">Gönderildi</span>
+                                            }
+                                        </label>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sağ: Şablon Seçimi ve Gönder -->
+            <div class="col-md-5">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-file-alt"></i> Şablon Seçimi</h5>
+                    </div>
+                    <div class="card-body">
+                        @if (!templates.Any())
+                        {
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle"></i> Aktif şablon bulunamadı!
+                                <br>
+                                <a asp-controller="Template" asp-action="Index" class="btn btn-sm btn-primary mt-2">
+                                    <i class="fas fa-plus"></i> Şablon Oluştur
+                                </a>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="mb-3">
+                                <label class="form-label"><strong>Mail Şablonu Seçin:</strong></label>
+                                <select class="form-select form-select-lg" name="templateId" id="templateSelect" required>
+                                    <option value="">-- Şablon Seçiniz --</option>
+                                    @foreach (var template in templates)
+                                    {
+                                        <option value="@template.Id">
+                                            @template.Title
+                                            @if (template.HasSentEmail)
+                                            {
+                                                @:✓
+                                            }
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i>
+                                <strong>Seçili Abone:</strong> <span id="selectedCount">0</span>
+                            </div>
+
+                            <button type="submit" class="btn btn-send btn-lg w-100" id="sendBtn" disabled>
+                                <i class="fas fa-paper-plane"></i> Mail Gönder
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <!-- İstatistikler -->
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h6 class="mb-0"><i class="fas fa-chart-bar"></i> İstatistikler</h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-2"><i class="fas fa-users"></i> Toplam Abone: <strong>@subscribers.Count</strong></p>
+                        <p class="mb-2"><i class="fas fa-file-alt"></i> Aktif Şablon: <strong>@templates.Count</strong></p>
+                        <p class="mb-0"><i class="fas fa-check-circle text-success"></i> Gönderilmiş: <strong>@subscribers.Count(s => s.HasSentEmail)</strong></p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </form>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Abone seçim toggle
+function toggleSubscriber(element, id) {
+    const checkbox = element.querySelector('input[type="checkbox"]');
+    checkbox.checked = !checkbox.checked;
+    
+    if (checkbox.checked) {
+        element.classList.add('selected');
+    } else {
+        element.classList.remove('selected');
+    }
+    
+    updateSelectedCount();
+}
+
+// Tümünü seç/kaldır
+function toggleSelectAll() {
+    const checkboxes = document.querySelectorAll('.subscriber-checkbox');
+    const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+    
+    checkboxes.forEach(cb => {
+        cb.checked = !allChecked;
+        const parent = cb.closest('.subscriber-item');
+        if (cb.checked) {
+            parent.classList.add('selected');
+        } else {
+            parent.classList.remove('selected');
+        }
+    });
+    
+    updateSelectedCount();
+}
+
+// Seçili sayısını güncelle
+function updateSelectedCount() {
+    const count = document.querySelectorAll('.subscriber-checkbox:checked').length;
+    document.getElementById('selectedCount').textContent = count;
+    
+    const templateSelected = document.getElementById('templateSelect')?.value !== '';
+    const sendBtn = document.getElementById('sendBtn');
+    
+    if (count > 0 && templateSelected) {
+        sendBtn.disabled = false;
+    } else {
+        sendBtn.disabled = true;
+    }
+}
+
+// Şablon değişikliği
+document.getElementById('templateSelect')?.addEventListener('change', updateSelectedCount);a
+
+// Form submit onayı
+document.getElementById('sendMailForm')?.addEventListener('submit', function(e) {
+    const count = document.querySelectorAll('.subscriber-checkbox:checked').length;
+    const template = document.getElementById('templateSelect')?.selectedOptions[0]?.text;
+    
+    if (!confirm(`${count} aboneye "${template}" şablonuyla mail göndermek istediğinize emin misiniz?`)) {
+        e.preventDefault();
+    }
+});
+
+// Sayfa yüklendiğinde
+document.addEventListener('DOMContentLoaded', function() {
+    updateSelectedCount();
+});
+</script>
+
+</body>
+</html>

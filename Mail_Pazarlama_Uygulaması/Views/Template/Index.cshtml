@@ -1,0 +1,444 @@
+﻿@model List<Mail_Pazarlama_Uygulaması.Models.Templates>
+
+@{
+    ViewData["Title"] = "Şablon Yönetimi";
+    var userName = ViewBag.UserName ?? "Kullanıcı"; 
+    int totalTemplates = ViewBag.TotalTemplates ?? 0;
+    int activeTemplates = ViewBag.ActiveTemplates ?? 0;
+    int passiveTemplates = ViewBag.PassiveTemplates ?? 0;
+    int usedTemplates = ViewBag.UsedTemplates ?? 0;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Summernote WYSIWYG Editor -->
+    <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.css" rel="stylesheet">
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .container {
+            padding: 30px 15px;
+        }
+
+        .header-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .header-section h1 {
+            color: #667eea;
+            margin: 0;
+            font-weight: bold;
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            flex: 1;
+            min-width: 200px;
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card i {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .stat-card.primary i { color: #667eea; }
+        .stat-card.success i { color: #28a745; }
+        .stat-card.warning i { color: #ffc107; }
+        .stat-card.danger i { color: #dc3545; }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .form-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .table-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .badge-active {
+            background: #28a745;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+        }
+
+        .badge-passive {
+            background: #6c757d;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+        }
+
+        .btn-action {
+            margin: 2px;
+            padding: 5px 10px;
+        }
+
+        .note-editor {
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+        }
+
+        .alert {
+            border-radius: 10px;
+            border: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+    <div class="header-section">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1><i class="fas fa-file-alt"></i> Şablon Yönetimi</h1>
+                <p class="text-muted mb-0">Hoş geldiniz, <strong>@userName</strong></p>
+            </div>
+            <div>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary">
+                    <i class="fas fa-home"></i> Ana Sayfa
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerts -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- İstatistikler -->
+    <div class="stats-row">
+        <div class="stat-card primary">
+            <i class="fas fa-file-alt"></i>
+            <div class="stat-number">@totalTemplates</div>
+            <div class="stat-label">Toplam Şablon</div>
+        </div>
+        <div class="stat-card success">
+            <i class="fas fa-check-circle"></i>
+            <div class="stat-number">@activeTemplates</div>
+            <div class="stat-label">Aktif Şablon</div>
+        </div>
+        <div class="stat-card warning">
+            <i class="fas fa-pause-circle"></i>
+            <div class="stat-number">@passiveTemplates</div>
+            <div class="stat-label">Pasif Şablon</div>
+        </div>
+        <div class="stat-card danger">
+            <i class="fas fa-paper-plane"></i>
+            <div class="stat-number">@usedTemplates</div>
+            <div class="stat-label">Kullanılan Şablon</div>
+        </div>
+    </div>
+
+    <!-- Yeni Şablon Formu -->
+    <div class="form-section">
+        <h3 class="mb-4"><i class="fas fa-plus-circle"></i> Yeni Şablon Oluştur</h3>
+        
+        <form asp-action="Add" asp-controller="Template" method="post" id="templateForm">
+            @Html.AntiForgeryToken()
+            
+            <div class="mb-3">
+                <label for="title" class="form-label">
+                    <i class="fas fa-heading"></i> Şablon Başlığı <span class="text-danger">*</span>
+                </label>
+                <input type="text" 
+                       class="form-control" 
+                       id="title" 
+                       name="title" 
+                       placeholder="Örn: Hoş Geldiniz Maili"
+                       maxlength="200"
+                       required>
+                <small class="text-muted">Maksimum 200 karakter</small>
+            </div>
+
+            <div class="mb-3">
+                <label for="htmlContent" class="form-label">
+                    <i class="fas fa-code"></i> Şablon İçeriği (HTML) <span class="text-danger">*</span>
+                </label>
+                <textarea id="htmlContent" 
+                          name="htmlContent" 
+                          class="form-control"
+                          required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fas fa-save"></i> Şablonu Kaydet
+            </button>
+            <button type="button" class="btn btn-secondary btn-lg" onclick="resetForm()">
+                <i class="fas fa-undo"></i> Formu Temizle
+            </button>
+        </form>
+    </div>
+
+    <!-- Şablon Listesi -->
+    <div class="table-section">
+        <h3 class="mb-4"><i class="fas fa-list"></i> Kayıtlı Şablonlar (@totalTemplates)</h3>
+
+        @if (Model == null || !Model.Any())
+        {
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> Henüz kayıtlı şablon bulunmamaktadır. Yukarıdaki formu kullanarak yeni şablon oluşturabilirsiniz.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th style="width: 5%;">#</th>
+                            <th style="width: 25%;">Başlık</th>
+                            <th style="width: 15%;">Oluşturan</th>
+                            <th style="width: 15%;">Kayıt Tarihi</th>
+                            <th style="width: 10%;">Durum</th>
+                            <th style="width: 30%;" class="text-center">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var template in Model)
+                        {
+                            <tr>
+                                <td><strong>@template.Id</strong></td>
+                                <td>
+                                    <strong>@template.Title</strong>
+                                    @if (template.HasSentEmail)
+                                    {
+                                        <br><small class="text-muted">
+                                            <i class="fas fa-paper-plane"></i> Mail gönderildi
+                                        </small>
+                                    }
+                                </td>
+                                <td>@template.User.FirstName @template.User.LastName</td>
+                                <td>
+                                    <small>@template.CreatedAt.ToString("dd.MM.yyyy")</small><br>
+                                    <small class="text-muted">@template.CreatedAt.ToString("HH:mm")</small>
+                                </td>
+                                <td>
+                                    @if (template.IsActive)
+                                    {
+                                        <span class="badge badge-active">
+                                            <i class="fas fa-check"></i> Aktif
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-passive">
+                                            <i class="fas fa-times"></i> Pasif
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <!-- Önizleme -->
+                                        <a href="@Url.Action("Preview", "Template", new { id = template.Id })" 
+                                           target="_blank"
+                                           class="btn btn-sm btn-info btn-action"
+                                           title="Önizle">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+
+                                        <!-- Durum Değiştir -->
+                                        <form asp-action="ToggleStatus" 
+                                              asp-controller="Template" 
+                                              method="post" 
+                                              style="display:inline;">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@template.Id" />
+                                            <button type="submit" 
+                                                    class="btn btn-sm btn-warning btn-action"
+                                                    title="@(template.IsActive ? "Pasife Al" : "Aktif Et")">
+                                                <i class="fas fa-@(template.IsActive ? "pause" : "play")"></i>
+                                            </button>
+                                        </form>
+
+                                        <!-- Sil -->
+                                        @if (!template.HasSentEmail)
+                                        {
+                                            <form asp-action="Delete" 
+                                                  asp-controller="Template" 
+                                                  method="post" 
+                                                  style="display:inline;"
+                                                  onsubmit="return confirm('⚠️ @template.Title şablonunu silmek istediğinize emin misiniz?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@template.Id" />
+                                                <button type="submit" 
+                                                        class="btn btn-sm btn-danger btn-action"
+                                                        title="Sil">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn btn-sm btn-secondary btn-action" 
+                                                    disabled
+                                                    title="Mail gönderildiği için silinemez">
+                                                <i class="fas fa-lock"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/lang/summernote-tr-TR.min.js"></script>
+
+<script>
+$(document).ready(function() {
+    // Summernote WYSIWYG Editor
+    $('#htmlContent').summernote({
+        height: 350,
+        lang: 'tr-TR',
+        toolbar: [
+            ['style', ['style']],
+            ['font', ['bold', 'underline', 'italic', 'clear']],
+            ['fontname', ['fontname']],
+            ['fontsize', ['fontsize']],
+            ['color', ['color']],
+            ['para', ['ul', 'ol', 'paragraph']],
+            ['height', ['height']],
+            ['table', ['table']],
+            ['insert', ['link', 'picture', 'video']],
+            ['view', ['fullscreen', 'codeview', 'help']]
+        ],
+        placeholder: 'Şablon içeriğinizi buraya yazın... HTML etiketleri kullanabilirsiniz.',
+        callbacks: {
+            onInit: function() {
+                console.log('✅ Summernote initialized');
+            }
+        }
+    });
+
+    // Form validasyonu
+    $('#templateForm').on('submit', function(e) {
+        var title = $('#title').val().trim();
+        var content = $('#htmlContent').summernote('code').trim();
+
+        if (title === '') {
+            e.preventDefault();
+            alert('⚠️ Şablon başlığı boş olamaz!');
+            $('#title').focus();
+            return false;
+        }
+
+        if (content === '' || content === '<p><br></p>' || content === '<p></p>') {
+            e.preventDefault();
+            alert('⚠️ Şablon içeriği boş olamaz!');
+            $('#htmlContent').summernote('focus');
+            return false;
+        }
+
+        console.log('✅ Form validation passed');
+        return true;
+    });
+
+    // Alert otomatik kapanma
+    setTimeout(function() {
+        $('.alert').fadeOut('slow');
+    }, 5000);
+});
+
+// Form temizleme
+function resetForm() {
+    if (confirm('Formu temizlemek istediğinize emin misiniz?')) {
+        $('#title').val('');
+        $('#htmlContent').summernote('code', '');
+        $('#title').focus();
+        console.log('✅ Form reset');
+    }
+}
+</script>
+
+</body>
+</html>

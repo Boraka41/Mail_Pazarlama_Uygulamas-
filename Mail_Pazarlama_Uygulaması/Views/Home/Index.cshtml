@@ -1,0 +1,547 @@
+﻿@{
+ViewData["Title"] = "Ana Sayfa";
+var userName = ViewBag.UserName ?? "Kullanıcı";
+var isLoggedIn = ViewBag.IsLoggedIn ?? false;
+
+int totalSubscribers = ViewBag.TotalSubscribers ?? 0;
+int totalTemplates = ViewBag.TotalTemplates ?? 0;
+int totalSentEmails = ViewBag.TotalSentEmails ?? 0;
+int successfulEmails = ViewBag.SuccessfulEmails ?? 0;
+int failedEmails = ViewBag.FailedEmails ?? 0;
+int pendingEmails = ViewBag.PendingEmails ?? 0;
+double successRate = ViewBag.SuccessRate ?? 0;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Header */
+        .header-section {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px 0;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .user-name {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .user-name > div:last-child {
+            font-weight: 300;
+            color: #666;
+        }
+
+        .user-name > div:last-child > div:last-child {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #333;
+            margin-top: 5px;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-header {
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-header:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        /* ✅ YENİ: Settings Button Özel Stil */
+        .btn-settings {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-settings::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn-settings:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-settings:hover {
+            transform: translateY(-3px) rotate(90deg);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            padding: 0 20px 40px;
+        }
+
+        /* Alert */
+        .alert {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        /* İstatistik Kartları */
+        .stats-section {
+            margin-bottom: 40px;
+        }
+
+        .stats-section h2 {
+            color: white;
+            font-weight: 700;
+            margin-bottom: 25px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 1.1rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .stat-detail {
+            font-size: 0.9rem;
+            color: #999;
+            margin-top: 10px;
+        }
+
+        /* Navigasyon Kartları */
+        .nav-section {
+            margin-bottom: 40px;
+        }
+
+        .nav-section h2 {
+            color: white;
+            font-weight: 700;
+            margin-bottom: 25px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-card {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            text-decoration: none;
+            display: block;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            transition: height 0.3s;
+        }
+
+        .nav-card:hover::before {
+            height: 100%;
+            opacity: 0.1;
+        }
+
+        .nav-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .nav-card.primary::before { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .nav-card.success::before { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        .nav-card.danger::before { background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%); }
+        .nav-card.warning::before { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .nav-card.info::before { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .nav-card.secondary::before { background: linear-gradient(135deg, #868f96 0%, #596164 100%); }
+
+        .nav-icon {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+        }
+
+        .nav-card.primary .nav-icon { color: #667eea; }
+        .nav-card.success .nav-icon { color: #11998e; }
+        .nav-card.danger .nav-icon { color: #eb3349; }
+        .nav-card.warning .nav-icon { color: #f093fb; }
+        .nav-card.info .nav-icon { color: #4facfe; }
+        .nav-card.secondary .nav-icon { color: #868f96; }
+
+        .nav-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .nav-description {
+            color: #666;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        /* ✅ YENİ: Badge Animasyonu */
+        .settings-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            animation: pulse 2s infinite;
+        }
+        
+        /* Footer */
+        .footer-text {
+            color: white;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+            font-size: 1.1rem;
+        }
+        
+    </style>
+</head>
+<body>
+
+<!-- Header Bölümü -->
+<div class="header-section">
+    <div class="container">
+        <div class="user-info">
+            <div class="user-name">
+                <div class="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div>
+                    <div>Hoş Geldiniz,</div>
+                    <div>@userName</div>
+                </div>
+            </div>
+            <div class="header-buttons">
+                <!-- ✅ YENİ: Mail Ayarları Butonu -->
+                <a asp-controller="MailSettings" asp-action="Index" class="btn btn-settings btn-header">
+                    <i class="fas fa-cog"></i> Mail Ayarları
+                </a>
+                <a asp-controller="Profile" asp-action="Index" class="btn btn-light btn-header">
+                    <i class="fas fa-user-circle"></i> Profilim
+                </a>
+                <a asp-action="Logout" asp-controller="Auth" class="btn btn-danger btn-header"
+                   onclick="return confirm('Çıkış yapmak istediğinizden emin misiniz?')">
+                    <i class="fas fa-sign-out-alt"></i> Güvenli Çıkış
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    }
+
+    <!-- İstatistikler -->
+    <div class="stats-section">
+        <h2>
+            <i class="fas fa-chart-line"></i> Genel İstatistikler
+        </h2>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-number">@totalSubscribers.ToString("N0")</div>
+                    <div class="stat-label">Kayıtlı Abone</div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div class="stat-number">@totalTemplates.ToString("N0")</div>
+                    <div class="stat-label">Mail Şablonu</div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-paper-plane"></i>
+                    </div>
+                    <div class="stat-number">@totalSentEmails.ToString("N0")</div>
+                    <div class="stat-label">Gönderilen Mail</div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div class="stat-number">%@successRate.ToString("N1")</div>
+                    <div class="stat-label">Başarı Oranı</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detaylı İstatistikler -->
+    <div class="stats-section">
+        <h2>
+            <i class="fas fa-chart-bar"></i> Mail Gönderim Detayları
+        </h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle" style="color: #28a745;"></i>
+                    </div>
+                    <div class="stat-number" style="color: #28a745;">@successfulEmails.ToString("N0")</div>
+                    <div class="stat-label">Başarılı Gönderim</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-times-circle" style="color: #dc3545;"></i>
+                    </div>
+                    <div class="stat-number" style="color: #dc3545;">@failedEmails.ToString("N0")</div>
+                    <div class="stat-label">Başarısız Gönderim</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock" style="color: #ffc107;"></i>
+                    </div>
+                    <div class="stat-number" style="color: #ffc107;">@pendingEmails.ToString("N0")</div>
+                    <div class="stat-label">Bekleyen Gönderim</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigasyon Kartları -->
+    <div class="nav-section">
+        <h2>
+            <i class="fas fa-th-large"></i> Hızlı Erişim Menüsü
+        </h2>
+        <div class="row g-4">
+
+            <div class="col-md-6 col-lg-4">
+                <a asp-controller="Subscriber" asp-action="Index" class="nav-card primary">
+                    <div class="nav-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="nav-title">Abone Yönetimi</div>
+                    <div class="nav-description">
+                        Abonelerinizi görüntüleyin, ekleyin ve yönetin
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <a asp-controller="Template" asp-action="Index" class="nav-card success">
+                    <div class="nav-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div class="nav-title">Şablon Yönetimi</div>
+                    <div class="nav-description">
+                        Mail şablonlarınızı oluşturun ve düzenleyin
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <a asp-controller="MailSending" asp-action="Index" class="nav-card danger">
+                    <div class="nav-icon">
+                        <i class="fas fa-paper-plane"></i>
+                    </div>
+                    <div class="nav-title">Mail Gönderimi</div>
+                    <div class="nav-description">
+                        Toplu mail kampanyası başlatın
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <a asp-controller="Report" asp-action="Index" class="nav-card warning">
+                    <div class="nav-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <div class="nav-title">Raporlama</div>
+                    <div class="nav-description">
+                        Kampanya istatistiklerini görüntüleyin
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <a asp-controller="MailSending" asp-action="Logs" class="nav-card info">
+                    <div class="nav-icon">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <div class="nav-title">Gönderim Logları</div>
+                    <div class="nav-description">
+                        Mail gönderim geçmişini inceleyin
+                    </div>
+                </a>
+            </div>
+
+            <!-- ✅ YENİ: Mail Ayarları Kartı -->
+            <div class="col-md-6 col-lg-4">
+                <a asp-controller="MailSettings" asp-action="Index" class="nav-card secondary">
+                    <span class="settings-badge">YENİ</span>
+                    <div class="nav-icon">
+                        <i class="fas fa-cog"></i>
+                    </div>
+                    <div class="nav-title">Mail Ayarları</div>
+                    <div class="nav-description">
+                        SMTP ayarlarını yapılandırın ve test edin
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <a asp-controller="Profile" asp-action="Index" class="nav-card primary">
+                    <div class="nav-icon">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <div class="nav-title">Profil Ayarları</div>
+                    <div class="nav-description">
+                        Hesap bilgilerinizi güncelleyin
+                    </div>
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="text-center mt-5 mb-4">
+        <p class="footer-text">
+            <i class="fas fa-envelope-open-text"></i>
+            Mail Pazarlama Uygulaması © 2025
+        </p>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

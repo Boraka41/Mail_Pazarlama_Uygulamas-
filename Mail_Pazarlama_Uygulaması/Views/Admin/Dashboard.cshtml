@@ -1,0 +1,266 @@
+﻿@model Mail_Pazarlama_Uygulaması.Models.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .dashboard-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 30px;
+        }
+        .stat-card {
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            color: white;
+            transition: transform 0.3s;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .stat-card-blue {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .stat-card-green {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        .stat-card-orange {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        .stat-card-purple {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        .stat-card h3 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 0;
+        }
+        .stat-card p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+        .table-responsive {
+            margin-top: 30px;
+        }
+        .btn-action {
+            margin: 2px;
+        }
+        .badge-custom {
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="dashboard-container">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2><i class="bi bi-speedometer2"></i> Admin Paneli</h2>
+                    <p class="text-muted">Hoş geldiniz, <strong>@ViewBag.AdminName</strong> (@ViewBag.AdminRole)</p>
+                </div>
+                <a href="/Admin/Logout" class="btn btn-danger">
+                    <i class="bi bi-box-arrow-right"></i> Çıkış Yap
+                </a>
+            </div>
+
+            <!-- İstatistikler -->
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="stat-card stat-card-blue">
+                        <p><i class="bi bi-people-fill"></i> Toplam Kullanıcı</p>
+                        <h3>@Model.TotalUsers</h3>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card stat-card-green">
+                        <p><i class="bi bi-check-circle-fill"></i> Aktif Kullanıcı</p>
+                        <h3>@Model.ActiveUsers</h3>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card stat-card-orange">
+                        <p><i class="bi bi-pause-circle-fill"></i> Pasif Kullanıcı</p>
+                        <h3>@Model.PassiveUsers</h3>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card stat-card-purple">
+                        <p><i class="bi bi-calendar-check-fill"></i> Bugün Kayıt</p>
+                        <h3>@Model.TodayRegistrations</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kullanıcı Listesi -->
+            <div class="table-responsive">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4><i class="bi bi-list-ul"></i> Kullanıcı Listesi</h4>
+                    <div class="input-group" style="width: 300px;">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" id="searchInput" class="form-control" placeholder="Ara..." onkeyup="searchUsers()">
+                    </div>
+                </div>
+
+                <table class="table table-hover" id="userTable">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Ad Soyad</th>
+                            <th>Email</th>
+                            <th>Durum</th>
+                            <th>Kayıt Tarihi</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody id="userTableBody">
+                        @foreach (var user in Model.Users)
+                        {
+                            <tr>
+                                <td>@user.Id</td>
+                                <td>
+                                    <i class="bi bi-person-circle"></i> @user.FirstName
+                                </td>
+                                <td>
+                                    <i class="bi bi-person-circle"></i> @user.LastName
+                                </td>
+                                <td>
+                                    <i class="bi bi-envelope"></i> @user.Email
+                                </td>
+                                <td>
+                                    @if (user.IsActive)
+                                    {
+                                        <span class="badge bg-success badge-custom">
+                                            <i class="bi bi-check-circle"></i> Aktif
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger badge-custom">
+                                            <i class="bi bi-x-circle"></i> Pasif
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    <i class="bi bi-calendar3"></i> @user.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                                </td>
+                                <td>
+                                    @if (user.IsActive)
+                                    {
+                                        <button class="btn btn-sm btn-warning btn-action" onclick="toggleUserStatus(@user.Id)">
+                                            <i class="bi bi-pause-circle"></i> Pasife Al
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-sm btn-success btn-action" onclick="toggleUserStatus(@user.Id)">
+                                            <i class="bi bi-play-circle"></i> Aktif Et
+                                        </button>
+                                    }
+                                    
+                                    <button class="btn btn-sm btn-danger btn-action" onclick="deleteUser(@user.Id)">
+                                        <i class="bi bi-trash"></i> Sil
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Kullanıcı Aktif/Pasif Yapma
+        function toggleUserStatus(userId) {
+            if (!confirm('Bu kullanıcının durumunu değiştirmek istediğinize emin misiniz?')) {
+                return;
+            }
+
+            console.log('🔄 Durum değiştirme isteği:', userId);
+
+            fetch(`/Admin/ToggleUserStatus/${userId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => {
+                console.log('📡 Sunucu yanıtı:', response);
+                return response.json();
+            })
+            .then(data => {
+                console.log('📦 Gelen veri:', data);
+                
+                if (data.success) {
+                    alert(data.message);
+                    location.reload();
+                } else {
+                    alert('Hata: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('❌ Hata:', error);
+                alert('Bir hata oluştu: ' + error.message);
+            });
+        }
+
+        // Kullanıcı Silme
+        function deleteUser(userId) {
+            if (!confirm('Bu kullanıcıyı silmek istediğinize emin misiniz? Bu işlem geri alınamaz!')) {
+                return;
+            }
+
+            console.log('🗑️ Silme isteği:', userId);
+
+            fetch(`/Admin/DeleteUser/${userId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    location.reload();
+                } else {
+                    alert('Hata: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('❌ Hata:', error);
+                alert('Bir hata oluştu: ' + error.message);
+            });
+        }
+
+        // Arama Fonksiyonu
+        function searchUsers() {
+            const searchText = document.getElementById('searchInput').value.toLowerCase();
+            const rows = document.querySelectorAll('#userTableBody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchText) ? '' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>
